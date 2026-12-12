@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="pt-BR"><head>
-<meta name="senat-games" content="SG-419976">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<html lang="pt-BR">
+  <head>
+  <meta name="senat-games" content="SG-419976">
+<meta name="senat-games" content="SG-419976"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Jovem Aprendiz – Operação Resgate</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>/* Press Start 2P (SIL OFL 1.1, © 2012 The Press Start 2P Project Authors) embutida: o jogo funciona 100% offline */
@@ -40,15 +41,14 @@ body.usingpad #touch{display:none!important}
 #dpad{left:max(16px,env(safe-area-inset-left,0px))}
 #acts{right:max(16px,env(safe-area-inset-right,0px));align-items:flex-end}
 .btn{
-  --s:clamp(52px,13vmin,88px);
+  --s:clamp(60px,15vmin,96px);
   width:var(--s);height:var(--s);border-radius:50%;border:3px solid rgba(244,239,230,.55);
-  background:rgba(20,26,43,.55);color:var(--ink);font:inherit;font-size:calc(var(--s)*.22);
+  background:rgba(20,26,43,.62);color:var(--ink);font:inherit;font-size:calc(var(--s)*.22);
   display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;
-  backdrop-filter:blur(2px);
 }
 .btn.on{background:rgba(240,138,28,.75);border-color:#ffd9a8}
-.btn.big{--s:clamp(64px,17vmin,108px);border-color:rgba(240,138,28,.9)}
-.btn.sm{--s:clamp(44px,11vmin,70px)}
+.btn.big{--s:clamp(72px,19vmin,116px);border-color:rgba(240,138,28,.9)}
+.btn.sm{--s:clamp(52px,13vmin,78px)}
 #fsbtn{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:calc(max(16px,env(safe-area-inset-right,0px)) + clamp(40px,9vmin,56px) + 10px);pointer-events:auto;--s:clamp(40px,9vmin,56px);border-radius:10px;font-size:calc(var(--s)*.4)}
 #pausebtn{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));pointer-events:auto;--s:clamp(40px,9vmin,56px);border-radius:10px;font-size:calc(var(--s)*.34)}
 #rotate{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:20;font-size:12px;line-height:2;color:var(--orange)}
@@ -87,7 +87,7 @@ SPR.outfits={"names":["CINZA","AZUL"],"games":[[null,null,null],["iVBORw0KGgoAAA
             Physics · Game · Screens · Loop
    ===================================================================== */
 let W=480;const H=270,T=16,WMIN=480,WMAX=640;
-const VERSION='V1.2.1 · ETAPA 2 · LEVE';
+const VERSION='V1.2.5 · APRESENTAÇÃO';
 const FONT="'Press Start 2P','Courier New',monospace";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 ctx.imageSmoothingEnabled=false;
@@ -442,7 +442,7 @@ function bindPad(pad){
     if(act){Input.touch[act]=(Input.touch[act]||0)+1;map.set(id,act);Input.pulse(act)}else map.delete(id);
     paint();
   };
-  const actAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest&&el.closest('[data-act]');return b&&pad.contains(b)?b.dataset.act:null};
+  const actAt=e=>{let best=null,bd=26;pad.querySelectorAll('[data-act]').forEach(b=>{const r=b.getBoundingClientRect(),dx=Math.max(r.left-e.clientX,0,e.clientX-r.right),dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom),d=Math.hypot(dx,dy);if(d<bd){bd=d;best=b.dataset.act}});return best};
   pad.addEventListener('pointerdown',e=>{e.preventDefault();Snd.unlock();Input.lastDev='touch';Input.touchT=performance.now();try{pad.setPointerCapture(e.pointerId)}catch(_){}setP(e.pointerId,actAt(e))});
   pad.addEventListener('pointermove',e=>{if(map.has(e.pointerId))setP(e.pointerId,actAt(e))});
   const end=e=>setP(e.pointerId,null);
@@ -546,7 +546,7 @@ PSD.psd.forEach((d,k)=>{
   const pi=new Image();pi.onload=()=>{PIMG[k]=pi;try{const cv=blueSide(pi,[{x:0,w:pi.width}],.42,.7),b=new Image();b.onload=()=>{PIMGO[1][k]=b};b.src=cv.toDataURL()}catch(e){}};pi.src='data:image/png;base64,'+d.p});
 function drawPro(g,c,oi,x,y,dir,anim,t,alpha){
   const cu=c.id===10,k=cu?((CUSO&&CUSO.base)|0):c.id,d=PSD.psd[k];if(!d)return false;
-  const S=(Game.zm>.25&&PSIM[k][1][0])?2:1,A=cu?[cusAtlas(S)]:PSIM[k][S-1],at=A[oi]||A[0];if(!at)return false;
+  const S=((Game.zm>.25||PROHI)&&PSIM[k][1][0])?2:1,A=cu?[cusAtlas(S)]:PSIM[k][S-1],at=A[oi]||A[0];if(!at)return false;
   const D=d['s'+S],air=anim==='jump'||anim==='fall';
   let n,hop=0,flip=dir<0,bob=0;
   if(anim==='walk')n=Math.floor(t/4)%8;
@@ -584,7 +584,7 @@ const CPAL={
  shoes:[[null,'BRANCO'],['#222228','PRETO'],['#c0282d','VERMELHO'],['#2850c0','AZUL'],['#e0b020','AMARELO'],['#2c9a4a','VERDE'],['#e0589a','ROSA'],['#f08a1c','LARANJA']]};
 const CUSK=['skin','hair','shirt','pants','shoes'];
 /* classes: 1 camiseta · 2 calça · 3 tênis · 4 cabelo · 5 pele (o logo laranja da camiseta é preservado) */
-function recolorAtlas(im,fr,col,hmax){
+function recolorAtlas(im,fr,col,hmax,bi){
   const W=im.width,H=im.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);
   const id=g.getImageData(0,0,W,H),p=id.data,cl=new Uint8Array(W*H),sm=[0,0,0,0,0,0],ct=[0,0,0,0,0,0];
   const bbf=f=>{let t=-1,b=-1;for(let y=0;y<H;y++){let a=false;for(let x=f.x;x<f.x+f.w;x++)if(p[(y*W+x)*4+3]){a=true;break}if(a){if(t<0)t=y;b=y}}return[t,b]};
@@ -593,23 +593,59 @@ function recolorAtlas(im,fr,col,hmax){
   const addp=(arr,y0,y1,xa,xb,cd)=>{for(let y=Math.floor(rt+y0*rh);y<=Math.floor(rt+y1*rh);y++)for(let x=xa;x<xb;x++){const i=(y*W+x)*4;if(p[i+3]<200)continue;const r=p[i],gg=p[i+1],bb=p[i+2];if(cd&&!cd(r,gg,bb))continue;const key=arr===hp?'h'+(r>>3)+','+(gg>>3)+','+(bb>>3):'s'+(r>>3)+','+(gg>>3)+','+(bb>>3);if(!seen[key]){seen[key]=1;arr.push([r,gg,bb])}}};
   const rcx=rf.x+rf.w/2,rhw=rf.w*.18;addp(hp,0,.035,rf.x,rf.x+rf.w);addp(hp,.04,.12,rf.x,Math.floor(rf.x+rf.w*.2));addp(hp,.04,.12,Math.ceil(rf.x+rf.w*.8),rf.x+rf.w);addp(sp,.13,.27,Math.floor(rcx-rf.w*.3),Math.ceil(rcx+rf.w*.3),(r,g,b)=>r-b>=40&&(r+g+b)/3>=85);
   const nd=(a,r,g,b)=>{let m=1e9;for(const c of a){const d=(c[0]-r)**2+(c[1]-g)**2+(c[2]-b)**2;if(d<m)m=d}return m};
+  const cd=new Uint8Array(W*H),st=[],SHM=new Uint8Array(W*H),LGM=new Uint8Array(W*H),SKL=new Uint8Array(W*H);
   fr.forEach(f=>{const [t,b]=bbf(f);
     if(t<0)return;const hf=b-t+1;let x0=1e9,x1=-1;
-    for(let y=0;y<H;y++){const ry=(y-t)/hf;if(ry<.42||ry>=.7)continue;for(let x=f.x;x<f.x+f.w;x++){const i=(y*W+x)*4;if(!p[i+3])continue;const r=p[i],gg=p[i+1],bb=p[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb),L=(r+gg+bb)/3;
-      if(mx-mn<64&&L>100&&L<215&&r-bb<58){cl[y*W+x]=1;if(x<x0)x0=x;if(x>x1)x1=x}}}
+    const sTop=bi===2?.42:.36,sh=[];const shm=SHM,lgm=LGM,skl=SKL;let lx0=1e9,lx1=-1,ly0=1e9,ly1=-1;
+    for(let y=0;y<H;y++){const ry=(y-t)/hf;if(ry<sTop||ry>=.7)continue;for(let x=f.x;x<f.x+f.w;x++){const i=(y*W+x)*4;if(!p[i+3])continue;const r=p[i],gg=p[i+1],bb=p[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb),L=(r+gg+bb)/3;
+      const ok=ry<.56?(mx-mn<(ry<.42?26:64)&&L>=60&&L<235&&r-bb<(ry<.42?26:58)):(mx-mn<64&&L>100&&L<215&&r-bb<58);
+      if(ok){sh.push(y*W+x);if(x<x0)x0=x;if(x>x1)x1=x}}}
+    /* logo = componente laranja (cor de pele) cercado por camiseta; braços encostam em fundo/calça e continuam sendo pele */
+    sh.forEach(n=>{shm[n]=1});
+    const seen2=[];
+    for(let y=Math.floor(t+.3*hf);y<Math.floor(t+.64*hf);y++)for(let x=f.x;x<f.x+f.w;x++){const n=y*W+x,i=n*4;
+      if(shm[n]||lgm[n]||!p[i+3]||skl[n]===2)continue;const r=p[i],gg=p[i+1],bb=p[i+2];if(!(r-bb>=40&&(r+gg+bb)/3>=60&&Math.max(r,gg,bb)-Math.min(r,gg,bb)>=50))continue;
+      const comp=[n],q=[n];skl[n]=2;let sN=0,oN=0;
+      while(q.length){const m=q.pop(),mx_=m%W,my=(m/W)|0;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=mx_+dx,yy=my+dy;if(xx<f.x||xx>=f.x+f.w||yy<0||yy>=H)continue;const k2=yy*W+xx,j=k2*4;
+          if(skl[k2]===2)continue;const r2=p[j],g2=p[j+1],b2=p[j+2];
+          if(p[j+3]&&!shm[k2]&&r2-b2>=40&&(r2+g2+b2)/3>=60&&Math.max(r2,g2,b2)-Math.min(r2,g2,b2)>=50){skl[k2]=2;comp.push(k2);q.push(k2)}
+          else if(!dx||!dy){if(shm[k2])sN++;else oN++}}}
+      seen2.push([comp,sN/(sN+oN+1)])}
+    seen2.forEach(([comp,ratio])=>{if(ratio>=.55){comp.forEach(n=>{lgm[n]=1;const xx=n%W,yy=(n/W)|0;if(xx<lx0)lx0=xx;if(xx>lx1)lx1=xx;if(yy<ly0)ly0=yy;if(yy>ly1)ly1=yy})}});
+    sh.forEach(n=>{const x=n%W,y=(n/W)|0,i=n*4,L=(p[i]+p[i+1]+p[i+2])/3;if(x>=lx0-1&&x<=lx1+1&&y>=ly0-1&&y<=ly1+1&&((p[i+2]-p[i]>=20&&L<140)||L<40))return;cl[n]=1});
+    let fcx=0;{const xs=[];for(let y=Math.floor(t+.13*hf);y<=Math.floor(t+.27*hf);y++)for(let x=f.x;x<f.x+f.w;x++){const i=(y*W+x)*4;if(p[i+3]&&nd(sp,p[i],p[i+1],p[i+2])<1500)xs.push(x)}xs.sort((u,v)=>u-v);fcx=xs.length?xs[xs.length>>1]:f.x+f.w/2}
     for(let y=0;y<H;y++){const ry=(y-t)/hf;if(ry<0||ry>1)continue;for(let x=f.x;x<f.x+f.w;x++){const i=(y*W+x)*4;if(!p[i+3]||cl[y*W+x])continue;
       const r=p[i],gg=p[i+1],bb=p[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb),L=(r+gg+bb)/3;let k=0;
-      if(ry>=.56&&ry<.93&&((mx-mn<24&&L<120)||(bb>r+12&&L<150)))k=2;
+      if(ry>=.88&&mx-mn<40&&L>=85)k=3;
+      else if(ry>=.56&&ry<.93&&((mx-mn<24&&L<120)||(bb>r+12&&L<150)))k=2;
       else if(ry>=.86&&mx-mn<40&&L>=120)k=3;
-      else if(ry<hmax&&L>=32&&r>=bb&&mx-mn>=14&&(L<120||(r-bb>=40&&mx-mn>=50))){if(ry>=.42&&ry<.7&&x>x0&&x<x1&&L>=100&&r-bb>=58)k=0;else k=(hp.length&&nd(hp,r,gg,bb)<nd(sp,r,gg,bb))?4:5}
-      else if(r-bb>=40&&L>=100&&mx-mn>=50){k=(ry>=.42&&ry<.7&&x>x0&&x<x1)?0:5}
-      if(k){cl[y*W+x]=k}}}});
+      else if(ry<.42&&ry>=.25&&Math.abs(x-fcx)<f.w*.14&&r-bb>=30&&L>=60&&r>=gg)k=5;/* pescoço */
+      else if(hmax<.5&&ry<.34&&L>=60&&r-bb>=30&&r>=gg&&(((x-fcx)/(f.w*.42))**2+((y-(t+.19*hf))/(.14*hf))**2)<=1)k=5;/* rosto (modelos curtos) */
+      else if(hmax>.5&&ry<.40){/* cabelo longo: dentro da elipse do rosto é pele (olhos/óculos ficam como estão); fora dela é cabelo */
+        const ex=(x-fcx)/(f.w*.28),ey=(y-(t+.22*hf))/(.17*hf),e2=ex*ex+ey*ey;
+        if(ry>=.34&&mx-mn<24&&L>=45)k=1;/* gola/ombro da camiseta (cinza) não é cabelo */
+        else if(ry>=.30&&r-bb>=58&&Math.abs(x-fcx)<f.w*.22)k=0;/* topo do logo laranja */
+        else if(e2<=1&&L>=60&&r-bb>=30&&r>=gg)k=5;
+        else if(e2<=.5)k=0;/* olhos, óculos e boca */
+        else{cd[y*W+x]=1;if(ry<.12)st.push(y*W+x)}}
+      else if(ry<hmax&&(hmax>.5?nd(sp,r,gg,bb)>=2400:nd(hp,r,gg,bb)<nd(sp,r,gg,bb))){cd[y*W+x]=1;if(ry<.12)st.push(y*W+x)}
+      else if(r-bb>=40&&L>=60&&mx-mn>=50){k=lgm[y*W+x]?0:5}
+      if(k){cl[y*W+x]=k}}}
+    /* cabelo = região conectada ao topo da cabeça e mais próxima da paleta do cabelo (inclui os fios mais escuros, sem pegar olhos nem rosto) */
+    const fx0=f.x,fx1=f.x+f.w;
+    while(st.length){const n=st.pop();if(!cd[n]||cl[n])continue;cl[n]=4;const x=n%W,y=(n/W)|0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<fx0||xx>=fx1||yy<0||yy>=H)continue;const m=yy*W+xx;if(cd[m]&&!cl[m])st.push(m)}}
+    for(let y=0;y<H;y++)for(let x=fx0;x<fx1;x++){const n=y*W+x;if(cd[n]&&!cl[n]){const i=n*4,r=p[i],gg=p[i+1],bb=p[i+2],L=(r+gg+bb)/3,mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb);if(r-bb>=40&&L>=100&&mx-mn>=50)cl[n]=5}}
+    /* mechas claras isoladas dentro do cabelo (pixels de pele cercados por cabelo) voltam a ser cabelo */
+    const ye=Math.min(H-1,Math.floor(t+hmax*hf));
+    for(let it=0;it<3;it++)for(let y=Math.max(1,t);y<=ye;y++)for(let x=fx0+1;x<fx1-1;x++){const n=y*W+x;if(cl[n]!==5)continue;if(hmax<.5&&(((x-fcx)/(f.w*.42))**2+((y-(t+.19*hf))/(.14*hf))**2)<=1)continue;let c4=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(cl[n+dy*W+dx]===4)c4++;if(c4>=(hmax>.5?5:4))cl[n]=4}});
   for(let n=0;n<W*H;n++){const k=cl[n];if(k>1){const i=n*4;sm[k]+=(p[i]+p[i+1]+p[i+2])/3;ct[k]++}}
   const av=sm.map((s,k)=>ct[k]?s/ct[k]:100),cc=[0,col.shirt,col.pants,col.shoes,col.hair,col.skin].map(h=>h?[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]:null);
-  for(let n=0;n<W*H;n++){const k=cl[n],C=cc[k];if(!k||!C)continue;const i=n*4,L=(p[i]+p[i+1]+p[i+2])/3,q=k===1?Math.min(1.5,L/155):Math.max(.35,Math.min(1.6,L/av[k]));
+  for(let n=0;n<W*H;n++){const k=cl[n],C=cc[k];if(!k||!C)continue;const i=n*4,L=(p[i]+p[i+1]+p[i+2])/3,q=k===1?Math.max(.45,Math.min(1.4,1+(L/155-1)*.85)):Math.max(.55,Math.min(1.35,1+(L/av[k]-1)*.55));
     p[i]=Math.min(255,C[0]*q);p[i+1]=Math.min(255,C[1]*q);p[i+2]=Math.min(255,C[2]*q)}
   g.putImageData(id,0,0);return c}
-let CUSO=null;const CUSA=[null,null];
+let CUSO=null,PROHI=0;const CUSA=[null,null];
 function cusNorm(c){c=c||{};
   if(c.v!==2){const old=c;c={v:2,base:old.gen===1?1:0,skin:[0,0,0][old.skin|0]||0,hair:0,shirt:0,pants:0,shoes:0,name:old.name}}
   const o={v:2,base:Math.max(0,Math.min(2,c.base|0)),name:(c.name||'VOCÊ').toString().slice(0,8)};
@@ -617,12 +653,12 @@ function cusNorm(c){c=c||{};
 function cusAtlas(S){const o=CUSO;if(!o)return null;const b=PSIM[o.base]&&PSIM[o.base][S-1][0];if(!b)return null;
   const key=o.base+'|'+CUSK.map(k=>o[k]).join('|'),a=CUSA[S-1];if(a&&a.k===key)return a.cv;
   const col={};CUSK.forEach(k=>col[k]=CPAL[k][o[k]][0]);
-  const cv=recolorAtlas(b,PSD.psd[o.base]['s'+S].fr,col,[.40,.56,.40][o.base]);CUSA[S-1]={k:key,cv};return cv}
+  const cv=recolorAtlas(b,PSD.psd[o.base]['s'+S].fr,col,[.32,.56,.32][o.base],o.base);CUSA[S-1]={k:key,cv};return cv}
 function applyCustom(){
-  const c=Save.mem.custom;if(!c){CUSO=null;return}
+  const c=null;if(!c){CUSO=null;return}
   CUSO=Save.mem.custom=cusNorm(c);
   CHARS[3]={id:10,name:(CUSO.name||'VOCÊ').trim()||'VOCÊ',perk:'PERSONALIZADO',walk:1.5,run:2.5,jump:9.0}}
-applyCustom();
+applyCustom();if(Save.mem.char>2)Save.mem.char=0;
 const NCH=()=>CHARS.length;
 function drawChar(g,c,x,y,dir,anim,t,alpha){
   const oi=outfitOf(c);
@@ -1910,7 +1946,6 @@ const mainMenu=Menu([
   {label:'2 JOGADORES',go(){Screens.np=2;Screens.set('levels')}},
   {label:'ESCOLHER FASE',go(){Screens.np=1;Screens.set('levels')}},
   {label:'COLEGAS',go(){Screens.set('mates')}},
-  {label:'CRIAR PERSONAGEM',go(){Screens.set('create')}},
   {label:'COMO JOGAR',go(){Screens.set('help')}},
   {label:'OPÇÕES',go(){Screens.set('options')}}
 ],94,19,10);
@@ -2159,7 +2194,7 @@ D.select={
       ctx.fillStyle=sel?'#f08a1c':'#2c3350';ctx.fillRect(cx-hw,26,hw*2,2);ctx.fillRect(cx-hw,246,hw*2,2);ctx.fillRect(cx-hw,26,2,222);ctx.fillRect(cx+hw-2,26,2,222);
       const im=k<3?PIMGO[Save.mem.outfit||0][k]:null;
       if(k===3&&CUSO){
-        ctx.save();ctx.scale(3,3);drawChar(ctx,c,Math.round(cx/3),Math.round(200/3),1,sel?'wait':'idle',menuFrame,taken?.3:sel?1:.6);ctx.restore();
+        PROHI=1;ctx.save();ctx.scale(3,3);drawChar(ctx,c,Math.round(cx/3),Math.round(200/3),1,sel?'wait':'idle',menuFrame,taken?.3:sel?1:.6);ctx.restore();PROHI=0;
       }else if(k<3&&imgOk(im)){
         const bob=sel?(Math.floor(menuFrame/20)%2):0;
         ctx.globalAlpha=taken?.3:sel?1:.6;
@@ -2192,7 +2227,7 @@ D.create={
   step(k,d){const n=this.nOpt(k);this.c[k]=(this.c[k]+d+n)%n;CUSO=this.c;Snd.tick()},
   rnd(){this.c.base=Math.floor(Math.random()*3);CUSK.forEach(k=>this.c[k]=Math.floor(Math.random()*CPAL[k].length));this.c.skin=1+Math.floor(Math.random()*(CPAL.skin.length-1));CUSO=this.c;Snd.ok()},
   save(){const nm=this.nm.join('').trim()||'VOCÊ';this.c.name=nm;Save.mem.custom=cusNorm(this.c);Save.mem.char=3;Save.write();applyCustom();Snd.win();this.mode=2;this.msg=110;Input.typing=false},
-  rows(){const r=[],n=CRROWS.length;for(let i=0;i<n+4;i++)r.push({i,x:8,y:30+i*21,w:W-216,h:19});return r},
+  rows(){const r=[],n=CRROWS.length;for(let i=0;i<n+4;i++)r.push({i,x:8,y:46+i*19,w:W-216,h:17});return r},
   act(i){const n=CRROWS.length;if(i<n)this.step(CRROWS[i][1],1);else{const a=i-n;
     if(a===0){this.mode=1;this.cur=0;Input.typing=true;Input.typed.length=0;Snd.ok()}else if(a===1)this.rnd();else if(a===2){this.mode=1;this.cur=8;Input.typing=true;Input.typed.length=0;Snd.ok()}else Screens.set('menu')}},
   update(){
@@ -2234,11 +2269,11 @@ D.create={
   },
   draw(){
     menuBackdrop();ctx.fillStyle='rgba(8,11,20,.78)';ctx.fillRect(0,0,W,H);
-    txt('CRIAR PERSONAGEM',176,10,10,'#f08a1c','center');
+    txt('CRIAR PERSONAGEM',(W-200)/2+36,16,9,'#f08a1c','center');
     const px=W-96,nr=CRROWS.length,tch=Input.lastDev==='touch';
     ctx.fillStyle='rgba(20,26,43,.8)';ctx.fillRect(px-84,26,168,240);ctx.fillStyle='#7b3fc4';ctx.fillRect(px-84,26,168,2);ctx.fillRect(px-84,264,168,2);
-    if(CUSO){const an=CRPN[this.pa],a2=an==='walk'||an==='run';ctx.save();ctx.beginPath();ctx.rect(px-84,28,168,236);ctx.clip();ctx.scale(3.4,3.4);
-      drawChar(ctx,{id:10,name:'x'},Math.round(px/3.4+(a2?Math.sin((this.t||0)/40)*8:0)),Math.round(236/3.4),a2&&Math.cos((this.t||0)/40)<0?-1:1,an,this.t||0);ctx.restore();
+    if(CUSO){const an=CRPN[this.pa],a2=an==='walk'||an==='run';PROHI=1;ctx.save();ctx.beginPath();ctx.rect(px-84,28,168,236);ctx.clip();ctx.scale(3.4,3.4);
+      drawChar(ctx,{id:10,name:'x'},Math.round(px/3.4+(a2?Math.sin((this.t||0)/40)*8:0)),Math.round(236/3.4),a2&&Math.cos((this.t||0)/40)<0?-1:1,an,this.t||0);ctx.restore();PROHI=0;
       txt(CRPA[this.pa],px,252,6,'#7fe8ff','center');txt(tch?'TOQUE: OUTRA ANIMAÇÃO':'',px,30,5,'#6b7490','center')}
     this.rows().forEach(r=>{const i=r.i,on=this.hs===i&&!tch&&this.mode===0;
       ctx.fillStyle=on?'rgba(240,138,28,.22)':'rgba(30,38,62,.9)';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.fillStyle=on?'#f08a1c':'#3a4366';ctx.fillRect(r.x,r.y,r.w,1);ctx.fillRect(r.x,r.y+r.h-1,r.w,1);ctx.fillRect(r.x,r.y,1,r.h);ctx.fillRect(r.x+r.w-1,r.y,1,r.h);
